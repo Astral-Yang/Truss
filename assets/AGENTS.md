@@ -1,25 +1,35 @@
-# 项目工程约定
+# Project Engineering Conventions
 
-## 项目入口与验证命令
-<!-- 初始化时请根据项目清单（package.json / Cargo.toml / pyproject.toml / Makefile / CI）核实并替换为真实内容；未实际运行过的命令需标注 [未实测] -->
-- **核心入口**：`<待核实：应用入口 / 路由 / 主模块路径>`
-- **构建**：`<待核实>`
-- **类型与静态检查**：`<待核实：typecheck / lint>`
-- **测试**：`<待核实：单测 / 针对性测试命令>`
+<!-- If you also use Claude Code, reference or mirror this file in CLAUDE.md so these coding habits apply automatically in every session. -->
 
-## 工作范围
-- 先确定本次可观察的验收条件、明确排除项和不能破坏的行为。审查与设计默认只读，明确要求实现时直接完成修改和验证。
-- 先读相关目录的规则、入口、调用方和测试。沿状态写入、错误传播和外部依赖扩大检查范围，避免漏掉跨模块影响。保留用户已有修改。
-- 将推测与已验证事实分开。仅在缺失信息会改变关键行为、兼容性或不可逆操作时追问。可逆的小决策采用项目惯例并简述假设。
+## Entry Points & Verification Commands
+<!-- Replace placeholders after verifying manifests (package.json / Cargo.toml / pyproject.toml / Makefile / CI); mark commands not actually run as [unverified]. -->
+- **Core entry points**: `<to-verify: app entry / router / main modules>`
+- **Build**: `<to-verify>`
+- **Typecheck & lint**: `<to-verify>`
+- **Tests**: `<to-verify: unit / targeted test command>`
 
-## 架构决策（Agent-First）
-- **局部性优先**：在满足正确性、安全、数据完整性、兼容性和性能预算的方案中，优先选容易定位、局部修改、独立验证和回退的方案。优先按共同变化的业务能力垂直内聚代码，避免仅为遵循传统分层而拆出跨多文件的机械转发链。
-- **显式契约**：明确谁持有状态、谁能修改、何时释放资源、哪里发生外部副作用。跨模块边界优先使用强类型和显式 Schema/契约，关键业务规则保留权威来源，保持人机皆易审查的命名与控制流。
-- **克制抽象**：引入或移除接口、分层、框架、依赖前，指出当前问题、最简单替代方案和失去的保障。允许语义独立的相似实现各自演化；仅为假想扩展预留的抽象可以推迟，并说明何时值得重评。
-- **尊重真实边界**：单一实现也可能承担权限校验、事务、平台隔离、并发控制或测试替身等职责，核实调用路径再决定去留。公开协议与持久化格式等高迁移成本决策需提前设计。
-- **反机械度量**：不按文件行数、层数、重复次数或 Token 额度机械拆合。避免隐藏依赖与巨型上帝模块。小改动无需完整架构报告。
+## Scope & Execution
+- Confirm observable acceptance criteria, explicit exclusions, and invariants before editing. Audits and designs are read-only by default; implement and verify directly when explicitly requested.
+- Read local rules, entry points, callers, and tests first. Expand inspection along state writes, error propagation, and external dependencies to avoid cross-module surprises. Preserve existing user edits.
+- Separate hypotheses from verified facts. Ask only when missing information changes key behavior, compatibility, or irreversible operations; for small reversible choices, follow project conventions and note assumptions briefly.
 
-## 验证与交付
-- 优先使用上方已核实的构建、类型/静态检查和测试命令。修复缺陷尽量先复现，重构先锁定可观察行为，覆盖受影响的成功、失败和边界路径。
-- 跨模块变更检查调用方与契约；数据变更验证迁移和恢复策略；性能结论需有同条件基准。不得削弱断言、跳过失败或用模拟结果冒充真实运行。
-- 审查最终差异，移除本次引入的无关变动。报告改动、实际运行的命令与结果、未验证项和剩余风险。重大变更附兼容与恢复办法。不得暴露密钥或用户数据。
+## Architecture Decisions (Truss / Agent-Native)
+- **Locality first**: Among options meeting correctness, security, data integrity, compatibility, and performance budgets, prefer the one easiest to locate, edit locally, verify independently, and revert. Group code vertically by co-changing behavior rather than scattering pass-through layers for human org-chart conventions.
+- **Explicit contracts**: Make state ownership, mutation points, resource cleanup, and external side effects explicit. Use strong types and explicit schemas/contracts at module boundaries, keep a single source of truth for core business rules, and keep naming and control flow readable by both humans and agents.
+- **Restrained abstraction**: Before adding or removing an interface, layer, framework, or dependency, state the current problem, the simplest alternative, and the guarantee gained or lost. Let semantically independent implementations evolve separately; defer speculative abstractions and record when to revisit them.
+- **Respect load-bearing boundaries**: Single-implementation wrappers may enforce auth, transactions, platform isolation, concurrency control, or test seams—verify call paths before removing them. Design high-migration-cost boundaries (public protocols, persistence formats) upfront.
+- **No mechanical metrics**: Never split or merge code solely by line count, layer count, duplication count, or token budget. Avoid hidden dependencies and god modules. Skip formal architecture write-ups for small changes.
+
+## Coding Habits (Always-On Guardrails)
+- **Vertical co-location**: Place validation, core logic, data access, and feature tests together by capability; do not scaffold empty `controllers / services / repositories / dto / mappers` folders upfront.
+- **No empty pass-through wrappers**: Skip single-implementation interfaces (`IXxxService`) and mechanical `Entity -> DTO -> VO` mappers when there is no real isolation, auth, transaction, or redaction boundary.
+- **No flag-driven premature DRY**: Keep superficially similar code separate when change reasons differ; do not merge into `common/utils` with boolean or enum mode flags.
+- **Explicit dependencies & control flow**: Prefer explicit parameters, strong types, and direct calls over implicit DI scanning, string reflection, or global event buses that break static tracing.
+- **Fail explicitly at boundaries**: Surface failure paths via typed errors, explicit `Result` types, or clear exceptions; do not swallow errors in `try/catch` and return `null` or fake defaults.
+- **Test behavior, not mock choreography**: Verify observable inputs, outputs, state transitions, and failure paths at module boundaries rather than asserting internal mock call sequences.
+
+## Verification & Delivery
+- Use the verified build, typecheck, lint, and test commands above. Reproduce bugs before fixing; lock observable behavior before refactoring; cover affected success, failure, and boundary paths.
+- Check callers and contracts for cross-module changes, verify migration and recovery for data changes, and require matched benchmarks for performance claims. Never weaken assertions, skip failures, or pass simulated output off as real runs.
+- Inspect the final diff and strip unrelated edits. Report changes, commands actually run with results, unverified items, and residual risks. Include compatibility and rollback steps for major changes. Never expose secrets or user data.

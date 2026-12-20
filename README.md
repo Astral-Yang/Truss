@@ -1,67 +1,127 @@
-# Agent-First Engineering
+# Truss
 
-面向 AI 主导开发的工程 Skill：用于最小可验证架构设计、过度设计审查、分层与抽象取舍、可验证重构、项目 `AGENTS.md` 初始化以及规则对照实验。
+English | [简体中文](./README.zh-CN.md)
 
-## 核心原则
+**Minimal, verifiable, agent-native software architecture.**
 
-- **上下文局部性优先**：按共同变化的业务能力垂直内聚代码，减少为完成单一改动而跨多层无增值转发文件的跳转。
-- **显式契约与可验证闭环**：在模块边界优先使用强类型、显式 Schema/契约和确定性自动化检查（typecheck / lint / test）。
-- **克制抽象与反教条取舍**：不为假想扩展提前抽取共享抽象，也不按文件数、层数或行数机械拆合；移除任何一层前先核实会失去哪项可观察保障。
-- **只读默认与诚实验证**：设计、审查和实验规划默认只读；不把预测写成实测，不通过弱化断言或跳过失败来美化结果。
+Traditional software layering (`controllers / services / repositories / DTOs`) was largely invented to coordinate human teams and match human reading habits. When LLMs write and maintain most of the code (vibe coding / agent-led development), those horizontal layers often become pure friction: they scatter a single change across half a dozen files, dilute context windows, hide side effects behind pass-through wrappers, and slow down verification.
 
-## 仓库结构
+**Truss** is an Agent Skill that treats codebase architecture like a structural truss—**every member must carry real load**. Instead of mechanically minimizing file counts or blindly preserving legacy layers, it optimizes for context locality, explicit contracts, and fast, machine-verifiable feedback loops.
 
-采用单 Skill 根目录布局，可直接被常见 Agent Skill 工具识别或克隆到本机 skills 目录：
+## Core Principles
+
+- **Context locality over horizontal layering**: Group code vertically by co-changing behavior so an agent can trace, edit, and verify a complete path without jumping across pass-through layers.
+- **Explicit contracts & verifiable loops**: Prefer strong types, explicit schemas/contracts, and deterministic automated checks (`typecheck`, `lint`, `test`) at module boundaries so regressions fail fast and loudly.
+- **Restrained abstraction**: Let semantically independent implementations evolve separately instead of forcing premature DRY. Defer speculative abstractions and state clear triggers for revisiting them.
+- **Load-bearing rigor, not dogma**: Never judge architecture by file count, layer count, or line count. Before removing a layer, verify which observable guarantee (auth, transactions, retry, concurrency, platform isolation) would be lost; before adding one, name the concrete failure mode it blocks.
+- **Read-only by default & honest verification**: Design, audits, and experiment plans never mutate the workspace unless explicitly requested. Never weaken assertions, skip failing tests, or present predictions as measured results.
+
+## Repository Layout
+
+Single-skill root layout—directly discoverable by Agent Skills CLIs and ready to clone into local skill directories:
 
 ```text
-agent-first-engineering/
-├── SKILL.md                  # Skill 入口定义与主工作流
+truss/
+├── SKILL.md                  # Skill entry point, core principles, and workflow router
 ├── agents/
-│   └── openai.yaml           # OpenAI / Codex Skill 元数据与调用策略
+│   └── openai.yaml           # OpenAI / Codex Skill metadata and invocation policy
 ├── assets/
-│   ├── AGENTS.md             # 项目级 AGENTS.md 初始化模板
-│   └── icon.svg              # Skill 图标
+│   ├── AGENTS.md             # Project-level AGENTS.md starter template
+│   └── icon.svg              # Skill icon
 ├── references/
-│   ├── review.md             # 架构审查与小步重构指南
-│   └── experiment.md         # 规则与架构收益对照实验设计指南
-├── README.md
+│   ├── coding.md             # Day-to-day AI coding habits & anti-patterns
+│   ├── review.md             # Architecture audit & incremental refactoring guide
+│   └── experiment.md         # Controlled evaluation protocol for rules & architectures
+├── README.md                 # English README
+├── README.zh-CN.md           # Simplified Chinese README
 ├── LICENSE
 ├── .gitignore
 └── .gitattributes
 ```
 
-## 支持的工作流
+## Workflows
 
-1. **初始化项目规则（`AGENTS.md`）**：按需读取 `assets/AGENTS.md`，合并已有约定并核实构建、静态检查与测试命令。
-2. **最小架构设计**：以端到端验收场景给出模块职责、显式契约、数据流、错误路径、暂缓项及推翻条件。
-3. **实现或修复**：先核对基线与复现缺陷，用最小完整变更打通行为并分级验证。
-4. **架构审查或重构**：读取 `references/review.md`，做删除推演、隐式契约排查与可回退小步重构。
-5. **评估规则效果**：读取 `references/experiment.md`，设计单变量对照实验评估质量与维护成本。
+1. **Initialize project rules (`AGENTS.md`)**: Reads `assets/AGENTS.md`, merges with existing repository conventions, and populates verified entry points and build/typecheck/lint/test commands from manifests and CI.
+2. **Minimal architecture design**: Traces one end-to-end acceptance path to specify module responsibilities, explicit contracts, data flow, failure modes, deferred decisions, and invalidation triggers.
+3. **Implement or fix**: Loads `references/coding.md`, checks the baseline, reproduces bugs first, lands the smallest complete change, runs targeted then broader checks, and avoids drive-by refactors.
+4. **Audit or refactor**: Loads `references/review.md` to run deletion analysis, surface implicit contracts and missing boundaries, and refactor in small, reversible steps locked by characterization tests.
+5. **Evaluate rules or architectures**: Loads `references/experiment.md` to design single-variable controlled comparisons separating quality from cost.
 
-## 安装与使用
+## Installation & Usage
 
-### 方式一：通过 Skills CLI 安装
+### Option 1: Install via Skills CLI
 
 ```bash
-npx skills add <owner>/agent-first-engineering
+npx skills add <owner>/truss
 ```
 
-### 方式二：手动克隆到本地 Skills 目录
+### Option 2: Clone into your local Skills directory
 
-将 `<repo-url>` 替换为你的 GitHub 仓库地址后，克隆到对应工具的 skills 目录：
+Replace `<repo-url>` with your GitHub repository URL:
 
 ```bash
 # Codex
-git clone <repo-url> ~/.codex/skills/agent-first-engineering
+git clone <repo-url> ~/.codex/skills/truss
 
 # Claude Code
-git clone <repo-url> ~/.claude/skills/agent-first-engineering
+git clone <repo-url> ~/.claude/skills/truss
 ```
 
-在支持显式调用的环境中，可直接输入：
+In environments that support explicit skill invocation:
 
 ```text
-$agent-first-engineering 审查这个模块的过度设计问题
+$truss audit this module for over-engineering and unnecessary layers
+```
+
+## Usage Playbooks
+
+- **Always-on vs. On-demand**: `$truss` runs on demand when invoked; to make Truss coding habits apply automatically in every session, initialize your repository's `AGENTS.md` (and reference or mirror it in `CLAUDE.md` if you use Claude Code).
+- **Read-only by default**: Design, audit, and experiment prompts do not modify files until you explicitly ask Truss to implement or apply changes. Skip invoking `$truss` for trivial typo fixes or single-line edits.
+
+### 1. Greenfield Project (Starting from Scratch)
+
+The goal on a new repo is to avoid scaffolding empty horizontal layers (`controllers/`, `services/`, `repositories/`) before real requirements demand them.
+
+1. **Initialize `AGENTS.md`** once your toolchain and manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, CI) exist:
+   ```text
+   $truss Initialize AGENTS.md for this repo. Inspect our manifests and CI to fill in real entry points and build/typecheck/lint/test commands.
+   ```
+2. **Design the first vertical slice (read-only)** before writing boilerplate:
+   ```text
+   $truss Design the minimal architecture for the user checkout flow. Trace one end-to-end path, define explicit module contracts, list deferred abstractions, and state what would invalidate this design.
+   ```
+3. **Implement and verify** the agreed slice without speculative abstractions:
+   ```text
+   $truss Implement the checkout flow we agreed on with minimal complete changes, and verify it with typecheck and targeted tests.
+   ```
+
+### 2. Long-Maintained / Legacy Codebase
+
+On a mature repository, **never blindly flatten existing layers**—a single-implementation wrapper may silently enforce auth checks, transactions, retry mapping, concurrency control, or public contracts. Use Truss incrementally:
+
+1. **Merge `AGENTS.md` safely** while keeping existing team rules and subdirectory conventions intact:
+   ```text
+   $truss Review our existing AGENTS.md (and subdirectory rules) plus CI scripts, then merge missing Truss verification and boundary rules without dropping project-specific constraints.
+   ```
+2. **Audit one concrete change path first (read-only)** instead of reviewing the entire repo at once:
+   ```text
+   $truss Audit the order-refund path for over-engineering, pass-through wrappers, and implicit contracts. Read-only: classify each finding as keep, simplify, tighten, or insufficient evidence.
+   ```
+3. **Refactor one boundary at a time** with behavior locked beforehand:
+   ```text
+   $truss Simplify the pass-through wrapper we audited: lock observable behavior with characterization tests first, migrate callers in small reversible steps, and re-run typecheck and tests after each step.
+   ```
+4. **Land everyday features or bug fixes** without drive-by refactors:
+   ```text
+   $truss Reproduce the duplicate-webhook bug first, fix it with the smallest complete change, verify the affected failure paths, and leave unrelated layers untouched.
+   ```
+
+### 3. Evaluating Architecture or Rule Impact (Optional)
+
+If you want evidence—not intuition—on whether Truss rules or a flatter vertical-slice structure actually improves pass rate and maintenance cost:
+
+```text
+$truss Design a single-variable controlled experiment comparing our current layered module against a behavior-equivalent vertical slice across 4 maintenance tasks.
 ```
 
 ## License

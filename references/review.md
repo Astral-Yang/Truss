@@ -1,11 +1,11 @@
-# 架构审查与重构
+# Architecture Audit & Incremental Refactoring
 
-以一个真实变更为单位抽查。只读审查不改文件，不执行会改写工作区或外部状态的命令。区分静态推断和运行证据。
+Audit one concrete change unit at a time. Read-only audits must not edit files or run commands that mutate workspace or external state. Separate static inference from runtime evidence.
 
-1. **追踪完整路径**：从入口追到结果，包括失败分支。列出关键路径上的文件与符号，核对注册、装饰器、中间件、生命周期和外部消费者。查不到调用方时说明检索盲点。
-2. **上下文局部性与删除推演**：检查完成一个单一业务变更是否被迫跨多个平行目录或无增值转发层；同时对候选层做删除推演——谁接手校验、重试、取消、事务、日志脱敏和资源释放？若职责散落到多个调用方，优先保留或集中；若仅有机械转发，确认无公共契约和隐式行为后再提合并。
-3. **识别缺失边界与隐式契约**：多个入口独立判断同一权限，或靠隐式字典/字符串约定传递关键状态时，可能值得提取策略函数或收紧显式类型契约。两个外观相似但变更原因独立的格式化函数可以分开保留。
-4. **按影响与证据排序**：每项给出位置、触发场景、可观察后果、反例、建议及验证方法，并归类为保留、简化、补强或证据不足。没有可靠发现时报告检查范围与盲区，避免凑数。
-5. **小步可回退重构**：执行重构前用特征测试锁定应保留的行为，已知缺陷单列。一次处理一个边界，跨接口先迁移调用方再删旧路径。每步检查差异并复跑类型检查与相关测试。遇到基线外回归，停止扩大范围，定位本步原因。保护用户已有变更，数据迁移另行核对恢复能力。
+1. **Trace the full path**: Follow execution from entry point to outcome, including failure branches. List key files and symbols, and check registrations, decorators, middleware, lifecycle hooks, and external consumers. Call out search blind spots when callers cannot be resolved statically.
+2. **Check locality & run deletion analysis**: Check whether a single business change forces edits across parallel directories or pass-through layers. For each candidate layer, simulate deleting it: who inherits validation, retries, cancellation, transactions, log redaction, and resource cleanup? If responsibilities would scatter across callers, keep or centralize them. If it is purely mechanical forwarding, verify no public contract or implicit behavior depends on it before proposing a merge.
+3. **Spot missing boundaries & implicit contracts**: If multiple entry points re-implement the same permission check, or pass critical state via untyped dicts/strings, consider extracting a policy function or tightening explicit type contracts. Keep visually similar helpers separate when their reasons to change are independent.
+4. **Rank by impact and evidence**: For each finding, report location, trigger scenario, observable consequence, counterexample, recommendation, and verification method, classified as `keep`, `simplify`, `tighten`, or `insufficient evidence`. If no solid findings exist, report inspection scope and blind spots instead of padding.
+5. **Refactor in small reversible steps**: Lock preserved behavior with characterization tests before editing; list known bugs separately. Change one boundary at a time—migrate callers before removing old paths on cross-interface changes. Inspect diffs and re-run typecheck and relevant tests after every step. Stop expanding scope immediately on any out-of-baseline regression and isolate the cause. Preserve existing user work, and verify recovery separately for data migrations.
 
-例：只有一个实现的存储适配器可能负责把底层冲突映射为可重试错误。直接内联前检查上层是否依赖该语义，并验证冲突、超时和重复提交。若上层无法区分错误，保留映射或先修正契约。
+Example: A single-implementation storage adapter may map low-level conflicts into retryable errors. Before inlining it, check whether callers rely on that semantics and verify conflict, timeout, and duplicate-submission paths. If callers cannot distinguish errors without it, keep the mapping or fix the contract first.

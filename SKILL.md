@@ -1,25 +1,25 @@
 ---
-name: agent-first-engineering
-description: 用于 AI 主导开发中的最小可验证架构设计、过度设计审查（over-engineering / architecture review）、分层与抽象取舍、可验证重构（refactor）以及项目 AGENTS.md 初始化；也用于明确要求按 Agent-first 原则实现功能、排查缺陷或设计规则对照实验。普通琐碎编辑或明确的单点小改动无需触发。
+name: truss
+description: Truss — minimal, verifiable, agent-native software architecture for AI-led development (vibe coding). Use for minimal architecture design, over-engineering audits, architecture reviews, layering and abstraction trade-offs, verifiable refactoring, project AGENTS.md initialization, and tasks explicitly requesting Truss / agent-native implementation, debugging, or controlled rule experiments. Do not trigger for trivial edits or obvious one-line changes.
 ---
 
-# Agent-First Engineering
+# Truss
 
-沿用用户语言和项目约束。按请求选一个最短工作流，混合任务按依赖顺序组合。设计、审查和实验规划默认只读；用户明确要求实施时，在授权范围内完成并验证。仅在缺失信息会改变关键行为、兼容性或不可逆操作时追问，可逆的小决策采用项目惯例并简述假设。
+Follow the user's language and project constraints. Pick the shortest matching workflow, or compose workflows in dependency order for mixed requests. Design, audit, and experiment planning are read-only by default; when implementation is explicitly requested, complete and verify within authorized scope. Ask clarifying questions only when missing information changes critical behavior, compatibility, or irreversible operations; for small reversible choices, follow project conventions and state assumptions briefly.
 
-## 核心原则与变更边界
+## Core Principles & Change Boundaries
 
-1. **追踪真实路径**：从验收场景追踪一条端到端路径，定位入口、规则、状态写入、外部副作用、失败返回和相关测试。新项目用拟议路径并标明假设。遇到动态绑定、异步回调或公共接口，扩大到注册点、调用方和兼容约束。
-2. **上下文局部性优先**：在满足硬约束的前提下，优先按共同变化的业务能力垂直内聚代码，减少为完成单一改动而跨多层无增值转发文件的跳转；允许语义独立的相似实现各自演化，不为假想扩展提前抽取共享抽象。
-3. **显式契约与可验证闭环**：在模块边界优先使用强类型、显式 Schema/契约和确定性自动化检查（typecheck / lint / test），让错误在静态阶段或快速单测中暴露，而不是依赖人工记忆。
-4. **反教条取舍**：比较直接实现与最有力的替代方案，已有项目把维持现状纳入比较。问清移除一层会失去哪项可观察保障，增加一层能挡住何种具体故障。对可推迟的设计给出重评信号；对高迁移成本决策（公开协议、持久化格式、权限、并发、故障恢复）提前核实。不按层数、文件数或行数机械判断好坏；简单可逆任务直接执行，省略形式化分析。
+1. **Trace a real path**: Trace one end-to-end acceptance path from entry point through rules, state writes, external side effects, failure returns, and tests. Use a proposed path with explicit assumptions for greenfield projects. Expand to registration points, callers, and compatibility constraints when encountering dynamic binding, async callbacks, or public interfaces.
+2. **Context locality first**: Within hard constraints, organize code vertically around co-changing business capabilities so a single change does not bounce across pass-through layers. Let semantically independent implementations evolve separately instead of extracting speculative shared abstractions.
+3. **Explicit contracts & verifiable loops**: Prefer strong types, explicit schemas/contracts, and deterministic automated checks (`typecheck`, `lint`, `test`) at module boundaries so regressions surface statically or in fast tests rather than relying on human memory.
+4. **Load-bearing rigor, not dogma**: Compare the direct implementation against the strongest alternative (and the status quo for existing projects). Ask which observable guarantee is lost by removing a layer, and which concrete failure mode is blocked by adding one. State revisit triggers for deferred designs. Check migration-heavy decisions upfront (public protocols, persistence formats, auth, concurrency, failure recovery). Never judge architecture by layer, file, or line counts; execute simple reversible tasks directly without formal analysis.
 
-## 选择工作流
+## Workflows
 
-- **初始化规则（AGENTS.md）**：仅在要求写入项目约定时读取 `assets/AGENTS.md`。检查现有规则和子目录作用域，合并缺失项并保留具体限制。核实构建清单、脚本和 CI 后填入真实入口与验证命令，标明未实际运行的命令。不要把整套提示词照搬进项目规则。
-- **架构设计**：用一个端到端用例说明模块职责、显式契约、数据流、错误路径、验收测试与暂缓项，并指出最可能推翻方案的条件。按需画图。
-- **实现或修复**：先核对基线，缺陷先尝试复现。用最小完整变更打通行为，先跑针对性测试与静态检查，再按影响范围扩大。避免顺带重构。直接报告变更、实际验证结果与未验证项。
-- **审查或重构**：读取 `references/review.md`。区分保留、简化、补强和证据不足。审查只给带证据的发现；重构先锁定可观察行为，按可回退的小步实施。
-- **评估规则效果**：仅在需要对照评估规则或架构收益时读取 `references/experiment.md`。分开比较质量与成本，保留失败样本和未知值。
+- **Initialize project rules (`AGENTS.md`)**: Read `assets/AGENTS.md` only when asked to write project conventions. Inspect existing root/subdirectory rules, merge missing items, and preserve project-specific limits. Verify manifests, scripts, and CI before adding entry points and commands; mark unexecuted commands `[unverified]`. Never copy the entire skill prompt into project rules.
+- **Design**: Use one end-to-end scenario to specify module responsibilities, explicit contracts, data flow, failure paths, acceptance tests, and deferred items. Name the condition most likely to invalidate the design. Add diagrams only when helpful.
+- **Implement or fix**: Read `references/coding.md`. Check the baseline and reproduce bugs first. Land the smallest complete change, run targeted checks first, then widen by blast radius. Avoid drive-by refactors. Report changes, actual verification results, and unverified items directly.
+- **Audit or refactor**: Read `references/review.md`. Classify findings as `keep`, `simplify`, `tighten`, or `insufficient evidence`. Audits report evidenced findings only; refactors lock observable behavior first and proceed in small reversible steps.
+- **Evaluate rules or architecture**: Read `references/experiment.md` only when comparing rule or architecture impact. Separate quality from cost, and keep failed runs and unknown values.
 
-核对最终差异，保护既有工作。不要把预测写成实测，不要通过减少必要上下文、弱化断言、跳过失败或隐藏错误来优化指标。
+Review the final diff and preserve existing user work. Never present predictions as measured results, and never optimize metrics by dropping needed context, weakening assertions, skipping failures, or hiding errors.

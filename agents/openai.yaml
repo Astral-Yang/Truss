@@ -1,7 +1,7 @@
 interface:
-  display_name: Agent-First Engineering
-  short_description: Design, implement, and audit local, verifiable agent-first architectures
-  default_prompt: Use $agent-first-engineering to choose the simplest verifiable, locally cohesive architecture for this task.
+  display_name: Truss
+  short_description: Minimal, verifiable, agent-native software architecture
+  default_prompt: Use $truss to choose the simplest verifiable, locally cohesive architecture for this task.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

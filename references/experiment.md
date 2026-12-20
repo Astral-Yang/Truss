@@ -1,10 +1,10 @@
-# 评估一次只改变一个因素
+# Single-Variable Controlled Evaluation
 
-先声明假设、主指标和不可退化的验收项。区分测试提示词效果和测试架构效果。
+State the hypothesis, primary metric, and non-negotiable acceptance criteria first. Separate testing prompt/rule impact from testing architecture impact.
 
-- 测规则时，从同一快照分别执行原规则和新规则。保持模型版本、工具权限、预算、任务描述及独立验收用例一致。若对照组自动加载了新规则，标记污染，不能据此归因。
-- 测架构时，固定提示词，用行为等价的两个实现做后续变更。先用相同黑盒测试验证基线。切勿把不同项目直接当作对照。
-- 覆盖局部功能、跨模块变更、失败修复和后续演化。在隔离环境和新会话中配对执行，交替顺序，条件允许时重复。未经授权仅设计实验。
-- 每次记录任务、组别、快照、模型、首次验收、最终验收、回归、人工纠正次数、耗时、输入输出 Token、工具调用、触及模块、失败原因和数据来源。缺失记 NA。文件数只作诊断。
-- 首次通过率按首次独立验收通过数除以全部尝试数。保留超时与失败，环境故障单列。先报告通过数和回归，再给同一任务双方均通过时的成本差异，同时列全部尝试总成本，避免只看成功样本。
-- 若质量下降、样本过少或成本记录不全，限定结论。说明哪些任务值得继续使用，哪些反例要求调整。结果不能直接证明模型训练数据导致设计偏好。
+- **Testing rules**: Run the baseline rules and new rules from the exact same repository snapshot. Keep model version, tool permissions, budget, task prompt, and independent acceptance tests identical. If the control group accidentally loads the new rules, flag contamination and do not attribute results.
+- **Testing architecture**: Hold prompts constant and run follow-up maintenance tasks on two behavior-equivalent implementations. Verify equivalence with the same black-box tests first. Never compare two different projects directly as a control.
+- **Task coverage & isolation**: Cover local features, cross-module changes, bug fixes, and follow-up evolution. Run paired trials in isolated environments and fresh sessions, alternating execution order and repeating when feasible. Design only unless execution is explicitly authorized.
+- **Required telemetry**: Record task, arm, snapshot, model, first-pass acceptance, final acceptance, regressions, manual interventions, wall time, input/output tokens, tool calls, modules touched, failure reason, and data source for every run. Record missing values as `NA`. Treat file count as diagnostic only.
+- **Metrics & bias control**: Compute first-pass rate as first-attempt independent passes divided by all attempts. Keep timeouts and failures in the denominator; list environment faults separately. Report pass counts and regressions before comparing cost on tasks both arms passed, and also report total cost across all attempts to avoid survivor bias.
+- **Bounded conclusions**: Qualify conclusions when quality drops, sample size is small, or cost telemetry is incomplete. State which task types benefit and which counterexamples require rule adjustments. Never claim experiment outcomes prove model training-data bias directly.
