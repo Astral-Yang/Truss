@@ -1,12 +1,30 @@
-# Truss
+<div align="center">
+  <img src="./assets/icon.svg" alt="Truss" width="96" height="96" />
+  <h1>Truss</h1>
+  <p><strong>面向 AI 主导开发的最小可验证架构（Agent-Native Architecture）。</strong></p>
+  <p>
+    <a href="./README.md">English</a> · 简体中文 ·
+    <a href="./SKILL.md">Agent Skill</a> ·
+    <a href="./LICENSE">MIT License</a>
+  </p>
+  <p>
+    <a href="#为什么需要-truss">设计动机</a> ·
+    <a href="#核心原则">核心原则</a> ·
+    <a href="#工作流">工作流</a> ·
+    <a href="#安装与使用">安装使用</a> ·
+    <a href="#场景化使用指南">使用指南</a> ·
+    <a href="#仓库结构">仓库结构</a>
+  </p>
+</div>
 
-[English](./README.md) | 简体中文
-
-**面向 AI 主导开发的最小可验证架构（Agent-Native Architecture）。**
+## 为什么需要 Truss
 
 传统的水平分层结构（`controllers / services / repositories / DTOs`）很大程度上是为了适配人类团队分工与阅读习惯而设计的。但在 LLM 主导编写与维护代码（vibe coding / Agent 主导开发）的模式下，这类分层往往变成阻力：一次单一改动被迫横跨多个无增值转发文件、稀释上下文窗口、把副作用藏在隐式回调里，并拉长验证链路。
 
 **Truss**（桁架）是一个 Agent Skill，把代码库架构当作结构工程里的桁架来审视——**每一根杆件都必须真实承重，不留多余的装饰层**。它不追求机械地“减少文件数”，也不盲从传统分层，而是围绕上下文局部性、显式契约和机器可验证闭环做务实取舍。
+
+> [!NOTE]
+> **常驻生效 vs 按需触发**：`$truss` Skill 默认按需触发。想让 AI 平时每次写代码都自动遵守 Truss 编码习惯，只需为项目初始化 `AGENTS.md`（若同时使用 Claude Code，可在 `CLAUDE.md` 中引用或同步该文件）。
 
 ## 核心原则
 
@@ -16,36 +34,17 @@
 - **反教条的承重取舍**：不按文件数、层数或行数机械判断好坏。移除一层前，先核实会失去哪项可观察保障（权限、事务、重试、并发、平台隔离）；增加一层前，先说清能挡住何种具体故障。
 - **只读默认与诚实验证**：设计、审查和实验规划默认只读；绝不通过弱化断言、跳过失败或把预测写成实测来美化结果。
 
-## 仓库结构
+## 工作流
 
-采用单 Skill 根目录布局，既可被 Agent Skills CLI 自动识别，也可直接克隆到本地 skills 目录使用：
+Truss 采用渐进式披露——主入口 `SKILL.md` 保持精简，详细指南仅在对应工作流触发时按需加载：
 
-```text
-truss/
-├── SKILL.md                  # Skill 入口、核心原则与工作流路由
-├── agents/
-│   └── openai.yaml           # OpenAI / Codex Skill 元数据与调用策略
-├── assets/
-│   ├── AGENTS.md             # 项目级 AGENTS.md 初始化模板
-│   └── icon.svg              # Skill 图标
-├── references/
-│   ├── coding.md             # AI 日常编码习惯与反模式清单
-│   ├── review.md             # 架构审查与小步可回退重构指南
-│   └── experiment.md         # 规则与架构收益的单变量对照实验指南
-├── README.md                 # 英文说明文档
-├── README.zh-CN.md           # 简体中文说明文档
-├── LICENSE
-├── .gitignore
-└── .gitattributes
-```
-
-## 支持的工作流
-
-1. **初始化项目规则（`AGENTS.md`）**：按需读取 `assets/AGENTS.md`，合并已有约定，并核实构建清单与 CI 后填入真实的入口与构建/检查/测试命令。
-2. **最小架构设计**：沿一条端到端验收路径说明模块职责、显式契约、数据流、错误路径、暂缓项与最可能推翻方案的条件。
-3. **实现或修复**：读取 `references/coding.md`，先核对基线与复现缺陷，用最小完整变更打通行为并分级验证，避免顺带重构。
-4. **架构审查或重构**：读取 `references/review.md`，做删除推演、隐式契约排查，并以特征测试锁定行为后按可回退小步实施。
-5. **评估规则或架构效果**：读取 `references/experiment.md`，设计单变量对照实验，分开比较质量与维护成本。
+| 工作流 | 核心作用 | 按需加载文件 |
+|---|---|---|
+| **初始化 `AGENTS.md`** | 合并既有项目约定，核实清单与 CI 后填入真实入口及构建/测试命令 | `assets/AGENTS.md` |
+| **最小架构设计** | 沿一条端到端验收路径说明模块职责、显式契约、错误路径、暂缓项与推翻条件 | `SKILL.md` |
+| **实现或修复** | 先复现缺陷，遵循 Truss 编码习惯落地最小完整变更，避免顺带重构 | `references/coding.md` |
+| **审查或重构** | 做删除推演与隐式契约排查，先用特征测试锁行为再按可回退小步重构 | `references/review.md` |
+| **评估规则效果** | 设计单变量对照实验，分开比较通过率/回归数与 Token/耗时成本 | `references/experiment.md` |
 
 ## 安装与使用
 
@@ -75,8 +74,8 @@ $truss 审查这个模块的过度设计问题
 
 ## 场景化使用指南
 
-- **常驻生效 vs 按需触发**：`$truss` Skill 默认按需触发；想让 AI 平时每次写代码都自动遵守 Truss 编码习惯，只需先为项目初始化 `AGENTS.md`（若同时使用 Claude Code，可在 `CLAUDE.md` 中引用或同步该文件）。
-- **默认只读**：设计、审查和实验规划不会擅自修改文件，需要落地改动时再明确要求实施即可。普通的拼写修正、格式化或单行小改动无需调用 `$truss`。
+> [!TIP]
+> 设计、审查和实验规划**默认只读**，不会擅自修改文件；需要落地改动时再明确要求实施即可。普通的拼写修正、格式化或单行小改动无需调用 `$truss`。
 
 ### 1. 从零开始的新项目
 
@@ -124,6 +123,33 @@ $truss 审查这个模块的过度设计问题
 $truss 设计一个单变量对照实验：用 4 个典型维护任务，对比现有分层模块与行为等价的垂直切片实现在首次通过率、回归数和成本上的差异。
 ```
 
+## 仓库结构
+
+采用单 Skill 根目录布局，既可被 Agent Skills CLI 自动识别，也可直接克隆到本地 skills 目录使用：
+
+```text
+truss/
+├── SKILL.md                  # Skill 入口、核心原则与工作流路由
+├── agents/
+│   └── openai.yaml           # OpenAI / Codex Skill 元数据与调用策略
+├── assets/
+│   ├── AGENTS.md             # 项目级 AGENTS.md 初始化模板
+│   └── icon.svg              # 矢量 Skill 图标
+├── references/
+│   ├── coding.md             # AI 日常编码习惯与反模式清单
+│   ├── review.md             # 架构审查与小步可回退重构指南
+│   └── experiment.md         # 规则与架构收益的单变量对照实验指南
+├── README.md                 # 英文说明文档
+├── README.zh-CN.md           # 简体中文说明文档
+├── LICENSE
+├── .gitignore
+└── .gitattributes
+```
+
+## 参与贡献
+
+欢迎提交 Issue 和 Pull Request——尤其欢迎分享 Truss 规则在真实项目中的反例，或传统分层与垂直切片架构的对照实验数据。
+
 ## License
 
-[MIT](./LICENSE)
+基于 [MIT License](./LICENSE) 开源。

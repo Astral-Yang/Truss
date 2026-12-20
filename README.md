@@ -1,12 +1,30 @@
-# Truss
+<div align="center">
+  <img src="./assets/icon.svg" alt="Truss" width="96" height="96" />
+  <h1>Truss</h1>
+  <p><strong>Minimal, verifiable, agent-native software architecture.</strong></p>
+  <p>
+    English · <a href="./README.zh-CN.md">简体中文</a> ·
+    <a href="./SKILL.md">Agent Skill</a> ·
+    <a href="./LICENSE">MIT License</a>
+  </p>
+  <p>
+    <a href="#why-truss">Why Truss</a> ·
+    <a href="#core-principles">Principles</a> ·
+    <a href="#workflows">Workflows</a> ·
+    <a href="#installation--usage">Installation</a> ·
+    <a href="#usage-playbooks">Playbooks</a> ·
+    <a href="#repository-layout">Structure</a>
+  </p>
+</div>
 
-English | [简体中文](./README.zh-CN.md)
+## Why Truss
 
-**Minimal, verifiable, agent-native software architecture.**
-
-Traditional software layering (`controllers / services / repositories / DTOs`) was largely invented to coordinate human teams and match human reading habits. When LLMs write and maintain most of the code (vibe coding / agent-led development), those horizontal layers often become pure friction: they scatter a single change across half a dozen files, dilute context windows, hide side effects behind pass-through wrappers, and slow down verification.
+Traditional horizontal layering (`controllers / services / repositories / DTOs`) was largely invented to coordinate human teams and match human reading habits. When LLMs write and maintain most of the code (vibe coding / agent-led development), those horizontal layers often become pure friction: they scatter a single change across half a dozen files, dilute context windows, hide side effects behind pass-through wrappers, and slow down verification.
 
 **Truss** is an Agent Skill that treats codebase architecture like a structural truss—**every member must carry real load**. Instead of mechanically minimizing file counts or blindly preserving legacy layers, it optimizes for context locality, explicit contracts, and fast, machine-verifiable feedback loops.
+
+> [!NOTE]
+> **Always-on vs. On-demand**: `$truss` runs on demand when invoked. To make Truss coding habits apply automatically in every session, initialize your repository's `AGENTS.md` (and reference or mirror it in `CLAUDE.md` if you use Claude Code).
 
 ## Core Principles
 
@@ -16,36 +34,17 @@ Traditional software layering (`controllers / services / repositories / DTOs`) w
 - **Load-bearing rigor, not dogma**: Never judge architecture by file count, layer count, or line count. Before removing a layer, verify which observable guarantee (auth, transactions, retry, concurrency, platform isolation) would be lost; before adding one, name the concrete failure mode it blocks.
 - **Read-only by default & honest verification**: Design, audits, and experiment plans never mutate the workspace unless explicitly requested. Never weaken assertions, skip failing tests, or present predictions as measured results.
 
-## Repository Layout
-
-Single-skill root layout—directly discoverable by Agent Skills CLIs and ready to clone into local skill directories:
-
-```text
-truss/
-├── SKILL.md                  # Skill entry point, core principles, and workflow router
-├── agents/
-│   └── openai.yaml           # OpenAI / Codex Skill metadata and invocation policy
-├── assets/
-│   ├── AGENTS.md             # Project-level AGENTS.md starter template
-│   └── icon.svg              # Skill icon
-├── references/
-│   ├── coding.md             # Day-to-day AI coding habits & anti-patterns
-│   ├── review.md             # Architecture audit & incremental refactoring guide
-│   └── experiment.md         # Controlled evaluation protocol for rules & architectures
-├── README.md                 # English README
-├── README.zh-CN.md           # Simplified Chinese README
-├── LICENSE
-├── .gitignore
-└── .gitattributes
-```
-
 ## Workflows
 
-1. **Initialize project rules (`AGENTS.md`)**: Reads `assets/AGENTS.md`, merges with existing repository conventions, and populates verified entry points and build/typecheck/lint/test commands from manifests and CI.
-2. **Minimal architecture design**: Traces one end-to-end acceptance path to specify module responsibilities, explicit contracts, data flow, failure modes, deferred decisions, and invalidation triggers.
-3. **Implement or fix**: Loads `references/coding.md`, checks the baseline, reproduces bugs first, lands the smallest complete change, runs targeted then broader checks, and avoids drive-by refactors.
-4. **Audit or refactor**: Loads `references/review.md` to run deletion analysis, surface implicit contracts and missing boundaries, and refactor in small, reversible steps locked by characterization tests.
-5. **Evaluate rules or architectures**: Loads `references/experiment.md` to design single-variable controlled comparisons separating quality from cost.
+Truss uses progressive disclosure—`SKILL.md` stays compact, and detailed guides load only when the matching workflow runs:
+
+| Workflow | Purpose | Loaded File |
+|---|---|---|
+| **Initialize `AGENTS.md`** | Merge project conventions and populate verified entry points and build/test commands from manifests & CI | `assets/AGENTS.md` |
+| **Minimal Design** | Trace one end-to-end acceptance path with explicit contracts, failure paths, deferred items, and invalidation triggers | `SKILL.md` |
+| **Implement or Fix** | Reproduce bugs first, apply Truss coding habits, land minimal complete changes, and avoid drive-by refactors | `references/coding.md` |
+| **Audit or Refactor** | Run deletion analysis, surface implicit contracts, and refactor in small reversible steps locked by tests | `references/review.md` |
+| **Evaluate Impact** | Design single-variable controlled comparisons separating pass rate & regressions from token/time cost | `references/experiment.md` |
 
 ## Installation & Usage
 
@@ -75,8 +74,8 @@ $truss audit this module for over-engineering and unnecessary layers
 
 ## Usage Playbooks
 
-- **Always-on vs. On-demand**: `$truss` runs on demand when invoked; to make Truss coding habits apply automatically in every session, initialize your repository's `AGENTS.md` (and reference or mirror it in `CLAUDE.md` if you use Claude Code).
-- **Read-only by default**: Design, audit, and experiment prompts do not modify files until you explicitly ask Truss to implement or apply changes. Skip invoking `$truss` for trivial typo fixes or single-line edits.
+> [!TIP]
+> Design, audit, and experiment prompts are **read-only by default**—Truss will not modify files until you explicitly ask it to implement or apply changes. Skip invoking `$truss` for trivial typo fixes or single-line edits.
 
 ### 1. Greenfield Project (Starting from Scratch)
 
@@ -124,6 +123,33 @@ If you want evidence—not intuition—on whether Truss rules or a flatter verti
 $truss Design a single-variable controlled experiment comparing our current layered module against a behavior-equivalent vertical slice across 4 maintenance tasks.
 ```
 
+## Repository Layout
+
+Single-skill root layout—directly discoverable by Agent Skills CLIs and ready to clone into local skill directories:
+
+```text
+truss/
+├── SKILL.md                  # Skill entry point, core principles, and workflow router
+├── agents/
+│   └── openai.yaml           # OpenAI / Codex Skill metadata and invocation policy
+├── assets/
+│   ├── AGENTS.md             # Project-level AGENTS.md starter template
+│   └── icon.svg              # Vector skill icon
+├── references/
+│   ├── coding.md             # Day-to-day AI coding habits & anti-patterns
+│   ├── review.md             # Architecture audit & incremental refactoring guide
+│   └── experiment.md         # Controlled evaluation protocol for rules & architectures
+├── README.md                 # English README
+├── README.zh-CN.md           # Simplified Chinese README
+├── LICENSE
+├── .gitignore
+└── .gitattributes
+```
+
+## Contributing
+
+Issues and pull requests are welcome—especially real-world counterexamples where a Truss rule broke down, or controlled experiment results comparing layered vs. vertical-slice architectures.
+
 ## License
 
-[MIT](./LICENSE)
+Released under the [MIT License](./LICENSE).
