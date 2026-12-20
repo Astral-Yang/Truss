@@ -1,8 +1,7 @@
 interface:
   display_name: Agent-First Engineering
-  short_description: Design, implement, and audit agent-first architecture
-  default_prompt: Use $agent-first-engineering to choose the simplest verifiable architecture
-    for this task.
+  short_description: Design, implement, and audit local, verifiable agent-first architectures
+  default_prompt: Use $agent-first-engineering to choose the simplest verifiable, locally cohesive architecture for this task.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
